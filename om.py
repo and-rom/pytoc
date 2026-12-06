@@ -36,7 +36,7 @@ WMO_CODES = {
     99: ('Thunderstorm', 'гроза с сильным градом', '11d'),
 }
 
-class OpenMeteo:
+class OM:
 
     @staticmethod
     def __get_daypart(date):
