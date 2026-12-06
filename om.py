@@ -73,7 +73,7 @@ class OM:
             'forecast_days': 2
         }
         try:
-            response = requests.get('https://api.open-meteo.com/v1/forecast', params=payload, timeout=(10,30)
+            response = requests.get('https://api.open-meteo.com/v1/forecast', params=payload, timeout=(10,30))
         except Exception as e:
             logger.error(f'Error getting weather forecast data: {e}')
             return {}
@@ -151,6 +151,6 @@ class OM:
 
 if __name__ == "__main__":
     logging.basicConfig(level=logging.INFO)
-    om = OpenMeteo()
+    om = OM()
     forecast = om.get_forecast(('55.755864', '37.617698'))
     print(json.dumps(forecast, indent=4, sort_keys=True, default=str, ensure_ascii=False))
