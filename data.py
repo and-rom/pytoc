@@ -9,6 +9,8 @@ import locale
 import ephem
 from owm import OWM
 from gm import GM
+from yw import YW
+from om import OM
 import wifi
 import json
 
