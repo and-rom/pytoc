@@ -9,6 +9,25 @@ import json
 
 logger = logging.getLogger(__name__)
 
+YANDEX_CONDITIONS = {
+    'clear': ('Clear', 'ясно', '01d'),
+    'partly-cloudy': ('Clouds', 'малооблачно', '02d'),
+    'cloudy': ('Clouds', 'облачно с прояснениями', '03d'),
+    'overcast': ('Clouds', 'пасмурно', '04d'),
+    'light-rain': ('Rain', 'небольшой дождь', '10d'),
+    'rain': ('Rain', 'дождь', '10d'),
+    'heavy-rain': ('Rain', 'сильный дождь', '10d'),
+    'showers': ('Rain', 'ливень', '09d'),
+    'wet-snow': ('Snow', 'дождь со снегом', '13d'),
+    'light-snow': ('Snow', 'небольшой снег', '13d'),
+    'snow': ('Snow', 'снег', '13d'),
+    'snow-showers': ('Snow', 'снегопад', '13d'),
+    'hail': ('Rain', 'град', '13d'),
+    'thunderstorm': ('Thunderstorm', 'гроза', '11d'),
+    'thunderstorm-with-rain': ('Thunderstorm', 'дождь с грозой', '11d'),
+    'thunderstorm-with-hail': ('Thunderstorm', 'гроза с градом', '11d'),
+}
+
 class YW:
 
     @staticmethod
@@ -28,6 +47,7 @@ class YW:
         lst=[el for el in lst if el is not None]
         return max(set(lst), key = lst.count) if len(lst) != 0 else None
 
+
     @staticmethod
     def __average(lst):
         lst=[el for el in lst if el is not None]
@@ -46,14 +66,15 @@ class YW:
 
         payload = {
             'lat': coord[0],
-            'lon': coord[1]
+            'lon': coord[1],
+            'limit': 2,
+            'hours': 'true'
         }
-
 
         try:
             response = requests.get('https://api.weather.yandex.ru/v2/forecast', headers=headers, params=payload, timeout=(10,30))
         except Exception as e:
-            logger.error('Error getting weather forecast data')
+            logger.error(f'Error getting weather forecast data: {e}')
             return {}
         else:
             weather_data = response.json()
@@ -71,7 +92,7 @@ class YW:
         not_after = not_before + timedelta(hours=23)
 
         summary = {
-            'order' : [],
+            'order': [],
             'parts': {
                 'n': {'temp':[], 'humidity':[], 'pressure':[], 'wind_speed':[], 'wind_deg':[], 'cast':[], 'description':[], 'icon':[]},
                 'm': {'temp':[], 'humidity':[], 'pressure':[], 'wind_speed':[], 'wind_deg':[], 'cast':[], 'description':[], 'icon':[]},
@@ -85,14 +106,21 @@ class YW:
                     day_part = self.__get_daypart(date)
                     if day_part not in summary['order']:
                         summary['order'].append(day_part)
-                    summary['parts'][day_part]['temp'].append(hour['temp'])                      # +11
+
+                    cond_key = hour.get('condition', 'overcast')
+                    cast, desc, icon = YANDEX_CONDITIONS.get(cond_key, ('Unknown', cond_key, '01d'))
+
+                    if day_part == 'n':
+                        icon = icon.replace('d', 'n')
+
+                    summary['parts'][day_part]['temp'].append(hour['temp'])
                     summary['parts'][day_part]['humidity'].append(hour['humidity'])
                     #summary['parts'][day_part]['pressure'].append(hour['pressure'])
                     summary['parts'][day_part]['wind_speed'].append(hour['wind_speed'])
                     summary['parts'][day_part]['wind_deg'].append(hour['wind_angle'])
-                    summary['parts'][day_part]['cast'].append(hour['condition'])                  # Clouds
-                    #summary['parts'][day_part]['description'].append(hour[''])                    # scattered clouds
-                    summary['parts'][day_part]['icon'].append(hour['icon'])                       # 03d
+                    summary['parts'][day_part]['cast'].append(cast)
+                    summary['parts'][day_part]['description'].append(desc)
+                    summary['parts'][day_part]['icon'].append(icon)
 
         for s_key in summary['parts']:
             for key in summary['parts'][s_key]:
