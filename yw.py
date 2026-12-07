@@ -9,25 +9,6 @@ import json
 
 logger = logging.getLogger(__name__)
 
-YANDEX_CONDITIONS = {
-    'clear': ('Clear', 'ясно', '01d'),
-    'partly-cloudy': ('Clouds', 'малооблачно', '02d'),
-    'cloudy': ('Clouds', 'облачно с прояснениями', '03d'),
-    'overcast': ('Clouds', 'пасмурно', '04d'),
-    'light-rain': ('Rain', 'небольшой дождь', '10d'),
-    'rain': ('Rain', 'дождь', '10d'),
-    'heavy-rain': ('Rain', 'сильный дождь', '10d'),
-    'showers': ('Rain', 'ливень', '09d'),
-    'wet-snow': ('Snow', 'дождь со снегом', '13d'),
-    'light-snow': ('Snow', 'небольшой снег', '13d'),
-    'snow': ('Snow', 'снег', '13d'),
-    'snow-showers': ('Snow', 'снегопад', '13d'),
-    'hail': ('Rain', 'град', '13d'),
-    'thunderstorm': ('Thunderstorm', 'гроза', '11d'),
-    'thunderstorm-with-rain': ('Thunderstorm', 'дождь с грозой', '11d'),
-    'thunderstorm-with-hail': ('Thunderstorm', 'гроза с градом', '11d'),
-}
-
 class YW:
 
     @staticmethod
@@ -107,20 +88,14 @@ class YW:
                     if day_part not in summary['order']:
                         summary['order'].append(day_part)
 
-                    cond_key = hour.get('condition', 'overcast')
-                    cast, desc, icon = YANDEX_CONDITIONS.get(cond_key, ('Unknown', cond_key, '01d'))
-
-                    if day_part == 'n':
-                        icon = icon.replace('d', 'n')
-
                     summary['parts'][day_part]['temp'].append(hour['temp'])
                     summary['parts'][day_part]['humidity'].append(hour['humidity'])
                     #summary['parts'][day_part]['pressure'].append(hour['pressure'])
                     summary['parts'][day_part]['wind_speed'].append(hour['wind_speed'])
                     summary['parts'][day_part]['wind_deg'].append(hour['wind_angle'])
-                    summary['parts'][day_part]['cast'].append(cast)
-                    summary['parts'][day_part]['description'].append(desc)
-                    summary['parts'][day_part]['icon'].append(icon)
+                    summary['parts'][day_part]['cast'].append(hour['condition'])
+                    summary['parts'][day_part]['description'].append(hour['condition'])
+                    summary['parts'][day_part]['icon'].append(hour['icon'])
 
         for s_key in summary['parts']:
             for key in summary['parts'][s_key]:
