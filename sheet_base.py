@@ -345,7 +345,7 @@ class TearOffCalendarBaseSheet:
             draw.text((int(temp_x), int(temp_y)), temp, font=temp_font, fill='black')
 
             if len(parts_h) >= 4:
-                _wind_icon = wind_icon.rotate((forecast['parts'][part]['wind_deg'] +180) % 360)
+                _wind_icon = wind_icon.rotate(-((forecast['parts'][part]['wind_deg'] + 180) % 360))
                 wind_speed_w, wind_speed_h = draw.textsize(wind_speed, font=wind_speed_font)
                 wind_icon_x = part_center - (_wind_icon.width + wind_speed_w)/2
                 wind_icon_y = y + sum(parts_h[:3]) + (parts_h[3] - _wind_icon.height)/2
